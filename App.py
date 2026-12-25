@@ -211,11 +211,11 @@ metric3.metric("Text chunks", len(chunks))
 
 with st.spinner("Preparing your document for search…"):
     client = chromadb.Client()
-    collection = client.get_or_create_collection(name="pdf_notes")
-    existing_ids = collection.get()["ids"]
-    if existing_ids:
-        collection.delete(ids=existing_ids)
-    collection.upsert(documents=chunks, ids=[f"chunk-{i}" for i in range(len(chunks))])
+    # Every visitor shares this client, so each PDF gets its own collection. With a single one,
+    # people using the app at the same time could get answers from each other's documents.
+    collection = client.get_or_create_collection(name=f"pdf-{file_fingerprint[:32]}")
+    if collection.count() != len(chunks):
+        collection.upsert(documents=chunks, ids=[f"chunk-{i}" for i in range(len(chunks))])
 
 st.success("Your PDF is ready. Ask a question below.")
 
