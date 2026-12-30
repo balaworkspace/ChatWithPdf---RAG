@@ -234,8 +234,8 @@ if question:
 
     with st.chat_message("assistant"):
         with st.spinner("Searching your document…"):
-            results = collection.query(query_texts=[question], n_results=min(3, len(chunks)))
-            picked = results["documents"][0][:2]
+            results = collection.query(query_texts=[question], n_results=min(6, len(chunks)))
+            picked = results["documents"][0]
             notes = "\n\n".join(picked)
 
             api_key = os.getenv("GROQ_API_KEY")
